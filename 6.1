@@ -1,0 +1,39 @@
+// Import express
+const express = require('express');
+const app = express();
+
+// Middleware 1: Logging Middleware
+function logger(req, res, next) {
+  console.log(`Request Method: ${req.method}, URL: ${req.url}`);
+  next(); // move to next middleware or route
+}
+
+// Middleware 2: Authentication Middleware
+function authenticate(req, res, next) {
+  const token = req.headers['authorization']; // check for token in headers
+
+  if (token === 'mysecrettoken') {
+    console.log('User authenticated successfully!');
+    next(); // continue to route handler
+  } else {
+    res.status(401).send('Unauthorized: Invalid or missing token');
+  }
+}
+
+// Apply the logger middleware globally
+app.use(logger);
+
+// Public route (no authentication required)
+app.get('/', (req, res) => {
+  res.send('Welcome to the public route!');
+});
+
+// Protected route (authentication required)
+app.get('/dashboard', authenticate, (req, res) => {
+  res.send('Welcome to your Dashboard!');
+});
+
+// Start the server
+app.listen(3000, () => {
+  console.log('Server running on http://localhost:3000');
+});
